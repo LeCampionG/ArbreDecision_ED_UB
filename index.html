@@ -1,22 +1,22 @@
 <!DOCTYPE html>
 <html lang="fr"><head>
-<script src="arbres_de_decision_files/libs/clipboard/clipboard.min.js"></script>
-<script src="arbres_de_decision_files/libs/quarto-html/tabby.min.js"></script>
-<script src="arbres_de_decision_files/libs/quarto-html/popper.min.js"></script>
-<script src="arbres_de_decision_files/libs/quarto-html/tippy.umd.min.js"></script>
-<link href="arbres_de_decision_files/libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="arbres_de_decision_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="arbres_de_decision_files/libs/quarto-html/quarto-html.min.css" rel="stylesheet" data-mode="light">
-<link href="arbres_de_decision_files/libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+<script src="index_files/libs/clipboard/clipboard.min.js"></script>
+<script src="index_files/libs/quarto-html/tabby.min.js"></script>
+<script src="index_files/libs/quarto-html/popper.min.js"></script>
+<script src="index_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="index_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="index_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="index_files/libs/quarto-html/quarto-html.min.css" rel="stylesheet" data-mode="light">
+<link href="index_files/libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
   <meta name="generator" content="quarto-1.5.52">
 
-  <meta name="author" content="Grégoire Le Campion/Solenne Roux — École Doctorale, Université de Bordeaux">
+  <meta name="author" content="Grégoire Le Campion/Solenne Roux - École Doctorale, Université de Bordeaux">
   <title>Les arbres de décision</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
-  <link rel="stylesheet" href="arbres_de_decision_files/libs/revealjs/dist/reset.css">
-  <link rel="stylesheet" href="arbres_de_decision_files/libs/revealjs/dist/reveal.css">
+  <link rel="stylesheet" href="index_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="index_files/libs/revealjs/dist/reveal.css">
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -95,13 +95,13 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="arbres_de_decision_files/libs/revealjs/dist/theme/quarto.css">
-  <link href="arbres_de_decision_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
-  <link href="arbres_de_decision_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
-  <link href="arbres_de_decision_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
-  <link href="arbres_de_decision_files/libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
-  <link href="arbres_de_decision_files/libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
-  <link href="arbres_de_decision_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <link rel="stylesheet" href="index_files/libs/revealjs/dist/theme/quarto.css">
+  <link href="index_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="index_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="index_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="index_files/libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+  <link href="index_files/libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+  <link href="index_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
   <style type="text/css">
 
   .callout {
@@ -388,9 +388,9 @@
       margin-right: 0; 
     }
   </style>
-  <script src="arbres_de_decision_files/libs/quarto-diagram/mermaid.min.js"></script>
-  <script src="arbres_de_decision_files/libs/quarto-diagram/mermaid-init.js"></script>
-  <link href="arbres_de_decision_files/libs/quarto-diagram/mermaid.css" rel="stylesheet">
+  <script src="index_files/libs/quarto-diagram/mermaid.min.js"></script>
+  <script src="index_files/libs/quarto-diagram/mermaid-init.js"></script>
+  <link href="index_files/libs/quarto-diagram/mermaid.css" rel="stylesheet">
 </head>
 <body class="quarto-light">
   <div class="reveal">
@@ -403,7 +403,7 @@
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-Grégoire Le Campion/Solenne Roux — École Doctorale, Université de Bordeaux 
+Grégoire Le Campion/Solenne Roux - École Doctorale, Université de Bordeaux 
 </div>
 </div>
 </div>
@@ -414,7 +414,7 @@ Grégoire Le Campion/Solenne Roux — École Doctorale, Université de Bordeaux
 <h2>Avant de commencer</h2>
 <div>
 <ul>
-<li class="fragment">Toujours avec <strong>R</strong> et <strong>RStudio</strong> s!</li>
+<li class="fragment">Toujours avec <strong>R</strong> et <strong>RStudio</strong> !</li>
 <li class="fragment">Et seulement deux packages :
 <ul>
 <li class="fragment"><code>rpart</code> (le moteur, <strong>fourni nativement avec R</strong>)</li>
@@ -752,7 +752,7 @@ Grégoire Le Campion/Solenne Roux — École Doctorale, Université de Bordeaux
 <div class="cell-output-display">
 <div>
 <figure>
-<p><img data-src="arbres_de_decision_files/figure-revealjs/unnamed-chunk-3-1.png" width="768"></p>
+<p><img data-src="index_files/figure-revealjs/unnamed-chunk-3-1.png" width="768"></p>
 </figure>
 </div>
 </div>
@@ -805,7 +805,7 @@ Grégoire Le Campion/Solenne Roux — École Doctorale, Université de Bordeaux
 <div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href=""></a><span class="fu">plotcp</span>(arbre_complet)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 
 </div>
-<img data-src="arbres_de_decision_files/figure-revealjs/unnamed-chunk-4-1.png" width="768" class="r-stretch"><div class="fragment">
+<img data-src="index_files/figure-revealjs/unnamed-chunk-4-1.png" width="768" class="r-stretch"><div class="fragment">
 <p>On repère la zone où l’erreur (axe vertical) <strong>cesse de baisser</strong> : inutile d’ajouter des branches au-delà, on ne ferait qu’ajouter du bruit.</p>
 </div>
 <aside class="notes">
@@ -866,7 +866,7 @@ Grégoire Le Campion/Solenne Roux — École Doctorale, Université de Bordeaux
 <span id="cb8-5"><a href=""></a>           <span class="at">main =</span> <span class="st">"Survie au naufrage du Titanic"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 
 </div>
-<img data-src="arbres_de_decision_files/figure-revealjs/unnamed-chunk-6-1.png" width="768" class="r-stretch"><aside class="notes">
+<img data-src="index_files/figure-revealjs/unnamed-chunk-6-1.png" width="768" class="r-stretch"><aside class="notes">
 <p><code>survived ~ .</code> se lit : “explique survived par TOUTES les autres variables”. <code>method = "class"</code> : classification. (Pour une régression : method = “anova”.) Par défaut rpart applique déjà un élagage raisonnable (cp = 0.01) : l’arbre est propre.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
@@ -935,7 +935,7 @@ Grégoire Le Campion/Solenne Roux — École Doctorale, Université de Bordeaux
 <span id="cb9-8"><a href=""></a>           <span class="at">main =</span> <span class="st">"L'arbre élagué : lisible et plus robuste"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 
 </div>
-<img data-src="arbres_de_decision_files/figure-revealjs/unnamed-chunk-7-1.png" width="768" class="r-stretch"><div class="fragment">
+<img data-src="index_files/figure-revealjs/unnamed-chunk-7-1.png" width="768" class="r-stretch"><div class="fragment">
 <blockquote>
 <p>De « illisible » à « interprétable » : c’est tout l’intérêt de l’élagage.</p>
 </blockquote>
@@ -952,7 +952,7 @@ Grégoire Le Campion/Solenne Roux — École Doctorale, Université de Bordeaux
 <span id="cb10-6"><a href=""></a>        <span class="at">main =</span> <span class="st">"Importance des variables (survie au Titanic)"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
 
 </div>
-<img data-src="arbres_de_decision_files/figure-revealjs/unnamed-chunk-8-1.png" width="768" class="r-stretch"><div class="fragment">
+<img data-src="index_files/figure-revealjs/unnamed-chunk-8-1.png" width="768" class="r-stretch"><div class="fragment">
 <p>L’arbre <strong>sélectionne lui-même</strong> les variables utiles parmi celles fournies. Pratique quand on a beaucoup de prédicteurs.</p>
 <div class="callout callout-warning callout-titled callout-style-default">
 <div class="callout-body">
@@ -1250,20 +1250,20 @@ Grégoire Le Campion/Solenne Roux — École Doctorale, Université de Bordeaux
   </div>
 
   <script>window.backupDefine = window.define; window.define = undefined;</script>
-  <script src="arbres_de_decision_files/libs/revealjs/dist/reveal.js"></script>
+  <script src="index_files/libs/revealjs/dist/reveal.js"></script>
   <!-- reveal.js plugins -->
-  <script src="arbres_de_decision_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
-  <script src="arbres_de_decision_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
-  <script src="arbres_de_decision_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
-  <script src="arbres_de_decision_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
-  <script src="arbres_de_decision_files/libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
-  <script src="arbres_de_decision_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  <script src="index_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="index_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="index_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="index_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="index_files/libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
+  <script src="index_files/libs/revealjs/plugin/quarto-support/support.js"></script>
   
 
-  <script src="arbres_de_decision_files/libs/revealjs/plugin/notes/notes.js"></script>
-  <script src="arbres_de_decision_files/libs/revealjs/plugin/search/search.js"></script>
-  <script src="arbres_de_decision_files/libs/revealjs/plugin/zoom/zoom.js"></script>
-  <script src="arbres_de_decision_files/libs/revealjs/plugin/math/math.js"></script>
+  <script src="index_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="index_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="index_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="index_files/libs/revealjs/plugin/math/math.js"></script>
   <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
 
   <script>

@@ -1,7 +1,7 @@
 ---
 title: "Les arbres de décision"
 subtitle: "Une introduction visuelle et leur mise en oeuvre sous R"
-author: "Grégoire Le Campion/Solenne Roux — École Doctorale, Université de Bordeaux"
+author: "Grégoire Le Campion/Solenne Roux - École Doctorale, Université de Bordeaux"
 date: today
 date-format: "D MMMM YYYY"
 lang: fr
@@ -49,7 +49,7 @@ set.seed(123)         # pour que la validation croisée soit reproductible
 ## Avant de commencer
 
 ::: {.incremental}
-- Toujours avec **R** et **RStudio** s!
+- Toujours avec **R** et **RStudio** !
 - Et seulement deux packages :
   - `rpart` (le moteur, **fourni nativement avec R**)
   - `rpart.plot` (les jolis dessins **+ le jeu de données du jour**)
