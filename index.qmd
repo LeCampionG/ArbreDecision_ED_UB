@@ -645,7 +645,7 @@ Tout ce qu'on a vu repose sur **CART** (l'algorithme de `rpart`, le plus répand
 
 Slides et code : *<https://github.com/LeCampionG/ArbreDecision_ED_UB>*
 
-Lien vers la présentation : 
+Lien vers la présentation : *<https://lecampiong.github.io/ArbreDecision_ED_UB/>* 
 
 Contact : *gregoire.lecampion@cnrs.fr* 
 
