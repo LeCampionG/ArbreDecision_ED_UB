@@ -1,0 +1,651 @@
+---
+title: "Les arbres de décision"
+subtitle: "Une introduction visuelle et leur mise en oeuvre sous R"
+author: "Grégoire Le Campion/Solenne Roux — École Doctorale, Université de Bordeaux"
+date: today
+date-format: "D MMMM YYYY"
+lang: fr
+format:
+  revealjs:
+    theme: simple
+    slide-number: true
+    transition: fade
+    incremental: false
+    chalkboard: true
+    code-fold: false
+    code-overflow: wrap
+    fig-width: 8
+    fig-height: 5
+    fig-align: center
+    width: 1280
+    height: 800
+    margin: 0.08
+    smaller: true
+    scrollable: true
+execute:
+  echo: true
+  warning: false
+  message: false
+  cache: false
+---
+
+```{r setup}
+#| include: false
+# Vérification des packages au démarrage
+packages_requis <- c("rpart", "rpart.plot")
+packages_manquants <- packages_requis[!packages_requis %in% installed.packages()[, "Package"]]
+if (length(packages_manquants) > 0) {
+  stop("Packages manquants : ", paste(packages_manquants, collapse = ", "),
+       "\nInstaller avec : install.packages(c('rpart', 'rpart.plot'))")
+}
+
+library(rpart)        # le moteur : construit l'arbre
+library(rpart.plot)   # le dessinateur : fait de jolis arbres
+data("ptitanic")      # jeu de données fourni AVEC rpart.plot
+
+set.seed(123)         # pour que la validation croisée soit reproductible
+```
+
+## Avant de commencer
+
+::: {.incremental}
+- Toujours avec **R** et **RStudio** s!
+- Et seulement deux packages :
+  - `rpart` (le moteur, **fourni nativement avec R**)
+  - `rpart.plot` (les jolis dessins **+ le jeu de données du jour**)
+:::
+
+::: {.fragment}
+```r
+# Si besoin, à installer maintenant :
+install.packages(c("rpart", "rpart.plot"))
+```
+:::
+
+::: {.fragment}
+> Aucun fichier à télécharger : tout le code de cette séance tourne tel quel.
+:::
+
+---
+
+## Au programme
+
+
+**Une heure pour :**
+
+- **Comprendre** ce qu'est un arbre de décision (sans formules)
+- **Voir** comment il « pousse »
+- **Repérer** son piège principal : le surapprentissage
+- **Le faire tourner** sous R en quelques lignes
+- **Connaître** ses forces *et* ses limites
+
+
+
+# C'est quoi, un arbre de décision ?
+
+## le jeu « Qui est-ce ? »
+
+::: {.fragment}
+Pour deviner un personnage, vous posez des **questions successives** :
+
+> « Porte-t-il des lunettes ? » -> oui/non
+
+> « A-t-il une barbe ? » -> oui/non
+
+> …jusqu'à ne plus avoir qu'un seul personnage possible.
+
+**Un arbre de décision fait exactement ça** : il enchaîne des questions binaires pour ranger les individus dans des groupes de plus en plus homogènes.
+
+> C'est l'une de ses grandes forces : il **mime notre façon naturelle de raisonner**.
+:::
+
+
+---
+
+## Un arbre du quotidien
+
+::: {.fragment}
+Vous en faites déjà sans le savoir. Un organigramme, une clé de détermination un protocole de tri aux urgences : **ce sont des arbres de décision**. Y compris une décision aussi simple que de prendre ou non son parapluie.
+:::
+
+
+::: {.fragment}
+```{mermaid}
+flowchart TD
+    A([Dois-je prendre un parapluie ?]) --> B{Le ciel est couvert ?}
+    B -->|Non| C([Je sors sans])
+    B -->|Oui| D{De la pluie est annoncée ?}
+    D -->|Non| E([Je sors sans])
+    D -->|Oui| F([Je prends le parapluie])
+```
+:::
+
+
+::: {.notes}
+Ici dans notre casl'algo va construire l'arbre tout seul à partir des données.
+:::
+
+---
+
+## Carte d'identité : algoritme CART
+
+::: {.fragment}
+- Méthode **relativement jeune** : l'article de référence date de **1984** (*Breiman et al., Classification and Regression Trees*).
+:::
+
+::: {.fragment}
+- Elle appartient à l'**apprentissage supervisé** : on a une **variable à expliquer** (la cible) et des **variables explicatives** (les prédicteurs).
+
+::: {.callout-note}
+**« Supervisé »** veut juste dire qu'on connaît déjà la réponse pour les individus qui servent à entraîner le modèle. L'arbre apprend des règles sur ces cas connus.
+:::
+
+:::
+
+::: {.fragment}
+- C'est un outil **graphique ET analytique** : il *montre* une succession de tests menant à un résultat.
+:::
+
+::: {.fragment}
+- Son but : **prédire ou expliquer** une variable cible à partir d'autres variables que vous choisissez.
+:::
+
+
+
+---
+
+## Le vocabulaire de base
+
+```{mermaid}
+flowchart TD
+    R{RACINE<br/>1re question, sur TOUS les individus} -->|réponse A| N1{NŒUD<br/>nouvelle question}
+    R -->|réponse B| F1([FEUILLE<br/>une prédiction])
+    N1 -->|réponse A| F2([FEUILLE])
+    N1 -->|réponse B| F3([FEUILLE])
+```
+
+::: {.fragment}
+- **Racine** : le point de départ, tous les individus ensemble.
+- **Noeud** : un endroit où l'on pose une question.
+- **Branche** : une réponse possible (la flèche).
+- **Feuille** : un groupe final, avec sa **prédiction**.
+:::
+
+
+---
+
+## Deux familles, une seule logique
+
+
+
+| Si votre cible est… | On parle d'… | La feuille prédit… |
+|----------------------|----------------|--------------------|
+| **Qualitative** (survie : oui/non) | arbre de **classification** | la **classe majoritaire** du groupe |
+| **Quantitative** (un revenu, un prix) | arbre de **régression** | la **moyenne** du groupe |
+
+
+::: {.callout-tip}
+C'est *le* superpouvoir des arbres : ils traitent **de la même façon** une cible quanti ou quali, et acceptent comme prédicteurs un **mélange** de variables continues, ordinales et qualitatives. On y revient dans les avantages.
+:::
+
+
+> Même algorithme, même lecture. Aujourd'hui on fera de la **classification** (survie au Titanic), mais tout se transpose à la régression.
+
+
+
+
+# Comment pousse un arbre ?
+
+## Le principe : couper, puis recommencer
+
+::: {.fragment}
+1. On part de la **racine** : tout le monde dans le même sac.
+:::
+
+::: {.fragment}
+2. On choisit **la meilleure question binaire** possible. Elle coupe le groupe en deux.
+:::
+
+::: {.fragment}
+3. On **recommence** dans chaque sous-groupe, séparément. La bonne question change d'un sous-groupe à l'autre.
+:::
+
+::: {.fragment}
+4. On s'arrête selon certains critères : les groupes finaux sont les **feuilles**.
+:::
+
+::: {.fragment}
+> C'est un principe **récursif** : la même opération, répétée à chaque embranchement.
+:::
+
+---
+
+## « La meilleure question », c'est quoi ?
+
+::: {.fragment}
+La meilleure question est celle qui donne deux groupes **les plus homogènes possible** vis-à-vis de la cible.
+
+- Un groupe **pur** = presque tout le monde a la même valeur de la cible (ex. : « 95 % de survivants »).
+- Un groupe **impur** = c'est mélangé (ex. : « 50 / 50 »).
+:::
+
+::: {.fragment}
+L'algorithme **teste quasiment toutes les questions possibles** sur toutes les variables, et garde celle qui fait **le plus gagner en pureté**.
+
+::: {.callout-note}
+**Et les maths ?** La pureté se mesure par un indice (**Gini** ou **entropie** en classification, la **variance** en régression). On vous épargne les formules : retenez juste *« on cherche à rendre les groupes les plus homogènes possible »*.
+:::
+
+:::
+
+::: {.notes}
+Gini = probabilité de mal classer un individu tiré au hasard dans le noeud.
+On minimise l'impureté pondérée des deux enfants.
+:::
+
+
+---
+
+## Quanti ou quali : la question s'adapte
+
+::: {.fragment}
+**Prédicteur quantitatif** (âge, prix) : la question porte sur un **seuil** :
+
+> « Âge < 18 ans ? » → les plus jeunes d'un côté, les autres de l'autre.
+:::
+
+::: {.fragment}
+**Prédicteur qualitatif** (sexe, classe) : la question porte sur une **ou plusieurs modalités** :
+
+> « Sexe = femme ? » → les femmes d'un côté, les hommes de l'autre.
+:::
+
+::: {.fragment}
+ D'où le confort : **aucune préparation** des variables (pas de standardisation, pas de recodage), l'arbre se débrouille avec ce qu'on lui donne.
+:::
+
+# Le piège : le surapprentissage
+
+## Un arbre peut trop pousser
+
+::: {.callout-warning}
+**C'est LE piège des arbres de décision.**
+Si on le laisse faire, l'arbre continue à couper jusqu'à isoler **chaque individu dans sa propre feuille**. Il devient alors parfait… sur les données d'entraînement, et **mauvais** sur des données nouvelles.
+:::
+
+
+Il a appris **le bruit** au lieu d'apprendre **les tendances**. On dit qu'il **surapprend** (*overfitting*).
+
+
+
+> Un bon arbre n'est pas le plus précis sur les données connues. C'est celui qui **généralise** le mieux à des données qu'il n'a jamais vues.
+
+
+---
+
+## À quoi ressemble un arbre qui a trop poussé
+
+::: {.fragment}
+```{r}
+#| fig-height: 5.2
+# On force l'arbre à pousser bien trop loin (cp très bas)
+arbre_complet <- rpart(survived ~ ., data = ptitanic, method = "class",
+                       control = rpart.control(cp = 0.001, minsplit = 2, xval = 10))
+
+rpart.plot(arbre_complet, type = 2, extra = 0, box.palette = "Reds",
+           roundint = FALSE, main = "Trop de branches : illisible et instable")
+```
+:::
+
+::: {.notes}
+un arbre touffu n'est ni interprétable ni fiable. Il faut l'élaguer.
+:::
+
+---
+
+## La solution : l'élagage (*pruning*)
+
+::: {.fragment}
+::: {.callout-note}
+Le réglage qui contrôle la taille s'appelle le **CP** (*complexity parameter*).
+Petit CP = grand arbre ; grand CP = petit arbre. On cherche le CP qui minimise l'erreur en validation croisée (colonne `xerror`).
+:::
+
+
+On laisse d'abord l'arbre pousser **au maximum**, puis on le **coupe** au bon niveau.
+:::
+
+
+::: {.fragment}
+Comment trouver « le bon niveau » ? On demande à R de **tester plusieurs tailles d'arbre** et de mesurer, pour chacune, l'erreur **sur des données mises de côté** (que l'arbre n'a pas utilisées pour apprendre).
+:::
+
+::: {.fragment}
+> C'est l'idée de la **validation croisée** : on garde la taille d'arbre qui se trompe le moins **en dehors** de ses données d'entraînement.
+:::
+
+
+---
+
+## Lire le graphique des CP
+
+```{r}
+#| fig-height: 4.8
+plotcp(arbre_complet)
+```
+
+::: {.fragment}
+On repère la zone où l'erreur (axe vertical) **cesse de baisser** : inutile d'ajouter des branches au-delà, on ne ferait qu'ajouter du bruit.
+:::
+
+::: {.notes}
+La ligne pointillée = seuil indicatif (règle du 1-écart-type). un arbre un peu plus simple, à peine moins performant, est souvent préférable car plus lisible". Ne pas s'étendre.
+:::
+
+# La mise en œuvre sous R
+
+## Le jeu de données : le Titanic
+
+```{r}
+head(ptitanic)
+```
+
+
+1309 passagers. **Cible** : `survived` (survie oui/non). **Prédicteurs** : classe, sexe, âge, nombre de proches à bord…
+
+
+::: {.callout-note}
+Avantage qui va servir : la colonne `age` contient des **valeurs manquantes**. Un arbre `rpart` les gère **tout seul** : pas besoin de les supprimer ni de les imputer.
+:::
+
+---
+
+## Un premier arbre… en une ligne
+
+```{r}
+#| fig-height: 5
+arbre <- rpart(survived ~ ., data = ptitanic, method = "class")
+
+rpart.plot(arbre, type = 2, extra = 104, box.palette = "RdBu",
+           fallen.leaves = TRUE, roundint = FALSE,
+           main = "Survie au naufrage du Titanic")
+```
+
+::: {.notes}
+`survived ~ .` se lit : "explique survived par TOUTES les autres variables".
+`method = "class"` : classification. (Pour une régression : method = "anova".)
+Par défaut rpart applique déjà un élagage raisonnable (cp = 0.01) : l'arbre est propre.
+:::
+
+---
+
+## Lire une boîte de l'arbre
+
+::: {.callout-tip}
+Chaque boîte (avec `extra = 104`) affiche **trois choses** :
+
+1. la **classe prédite** pour ce groupe (survived / died) ;
+2. la **probabilité** de survie dans le groupe ;
+3. le **pourcentage de passagers** qui tombent dans cette boîte.
+:::
+
+::: {.fragment}
+On lit l'arbre **de haut en bas** : à chaque nœud, on suit la branche **gauche si la condition est vraie**, droite sinon.
+:::
+
+::: {.fragment}
+> Premier constat, sans une seule formule : **le sexe** est la question la plus discriminante. C'est lui que l'algorithme place à la racine.
+:::
+
+::: {.notes}
+femmes et enfants d'abord" ressort directement de l'arbre.
+C'est ça, "expliquer" avec un arbre : la structure raconte quelque chose.
+:::
+
+---
+
+## Élaguer proprement
+
+```{r}
+#| fig-height: 4.6
+# On repart de l'arbre maximal, et on coupe au CP qui minimise l'erreur de validation croisée
+cp_opt <- arbre_complet$cptable[which.min(arbre_complet$cptable[, "xerror"]), "CP"]
+
+arbre_elague <- prune(arbre_complet, cp = cp_opt)
+
+rpart.plot(arbre_elague, type = 2, extra = 104, box.palette = "RdBu",
+           fallen.leaves = TRUE, roundint = FALSE,
+           main = "L'arbre élagué : lisible et plus robuste")
+```
+
+::: {.fragment}
+> De « illisible » à « interprétable » : c'est tout l'intérêt de l'élagage.
+:::
+
+---
+
+## Quelles variables comptent le plus ?
+
+```{r}
+#| fig-height: 4.6
+imp <- arbre$variable.importance
+imp_pct <- round(100 * imp / sum(imp), 1)
+
+barplot(sort(imp_pct), horiz = TRUE, las = 1, col = "steelblue",
+        xlab = "Importance (%)",
+        main = "Importance des variables (survie au Titanic)")
+```
+
+::: {.fragment}
+L'arbre **sélectionne lui-même** les variables utiles parmi celles fournies. Pratique quand on a beaucoup de prédicteurs.
+
+
+::: {.callout-warning}
+L'importance d'une variable dépend de **sa place dans l'arbre** : ce n'est **pas** un coefficient de régression, et **pas** un test de significativité. À interpréter comme un classement, pas comme une preuve.
+:::
+
+:::
+---
+
+## À vous de jouer
+
+```{r}
+#| eval: false
+# 1. Construire l'arbre
+arbre <- rpart(survived ~ ., data = ptitanic, method = "class")
+
+# 2. Le dessiner
+rpart.plot(arbre, type = 2, extra = 104, box.palette = "RdBu")
+
+# 3. Expérimenter : que se passe-t-il si...
+#    - on enlève le sexe ?
+rpart.plot(rpart(survived ~ pclass + age + sibsp + parch,
+                 data = ptitanic, method = "class"))
+
+#    - on force un arbre minuscule (cp élevé) ?
+rpart.plot(rpart(survived ~ ., data = ptitanic, method = "class",
+                 control = rpart.control(cp = 0.05)))
+```
+
+::: {.fragment}
+**Trois questions à explorer :**
+
+1. Sans le sexe, quelle variable passe à la racine ?
+2. Avec un `cp` plus élevé, l'arbre est-il plus simple ou plus complexe ?
+3. Une feuille vous surprend-elle ?
+:::
+
+
+---
+
+## Bonus : et pour prédire de nouveaux cas ? {.smaller}
+
+```{r}
+#| eval: false
+# Auriez-vous survécu ? On crée un passager fictif et on prédit.
+nouveau <- data.frame(pclass = factor("3rd", levels = levels(ptitanic$pclass)),
+                      sex   = factor("male", levels = levels(ptitanic$sex)),
+                      age   = 30, sibsp = 0, parch = 0)
+
+predict(arbre, nouveau, type = "class")  # la classe prédite
+predict(arbre, nouveau, type = "prob")   # les probabilités
+```
+
+::: {.fragment}
+> Le même arbre qui **explique** sert aussi à **prédire**. Pour mesurer sérieusement sa performance, on le testerait sur des données mises de côté (matrice de confusion).
+:::
+
+
+# Forces et limites
+
+## Pourquoi c'est cool ?
+
+::: {.fragment}
+- **Lisibles** : un graphique parlant, qui se raconte à voix haute.
+- **Mixtes** : cible et prédicteurs quanti **ou** quali, mélangés librement.
+- **Robustes au terrain réel** : gèrent les **valeurs manquantes**, peu sensibles aux **valeurs extrêmes** et à la **multicolinéarité**.
+- **Zéro préparation** : pas de standardisation, pas d'hypothèse de distribution.
+- **Non-linéarités et interactions** captées **naturellement**.
+- **Sélection automatique** des variables utiles.
+:::
+
+::: {.fragment}
+> Bref : un outil **tout-terrain**, particulièrement à l'aise sur des données « de SHS » imparfaites.
+:::
+
+---
+
+## Ce qu'ils ne savent pas faire (les limites!!!)
+
+::: {.fragment}
+- **Pas d'inférence** : ni p-value, ni coefficient, ni intervalle de confiance.
+- **Effet « escalier »** : les prédictions sont constantes par morceaux, pas lisses. Une vraie relation linéaire est mieux servie par une régression.
+- **Pas d'extrapolation** : un arbre ne prédit jamais au-delà des valeurs observées.
+- **Pas de médiation** : il gère les interactions, mais pas les chaînes causales indirectes.
+:::
+
+::: {.fragment}
+::: {.callout-warning}
+- **Instables** : changez quelques individus, l'arbre peut changer de forme. (C'est précisément ce que les **forêts** corrigeront.)
+- **Sensibles aux petits échantillons.**
+- **Surapprentissage** : le piège déjà vu (toujours élaguer).
+:::
+:::
+
+---
+
+## En une phrase
+
+::: {.fragment}
+> L'arbre de décision apporte une réponse élégante aux faiblesses des méthodes multivariées classiques, **au prix de l'inférence statistique**.
+:::
+
+::: {.fragment}
+On le choisit quand on a des données :
+
+- de **qualité imparfaite** (manquants, valeurs extrêmes),
+- aux **relations complexes** et non linéaires,
+- de **grande dimension**,
+- **mélangeant** quanti et quali,
+- …ou **tout cela à la fois**.
+:::
+
+::: {.fragment}
+> Et on l'évite quand on cherche **à tester des hypothèses** et à **quantifier des effets** : là, la régression restera la meilleure solution... à condition que ses conditions d'applications soient vérifié.
+:::
+
+# Pour aller plus loin
+
+## Les forêts aléatoires
+
+::: {.fragment}
+Un seul arbre est instable...
+
+**L'idée géniale :** en construire **des centaines**, chacun sur un échantillon et un sous-ensemble de variables tirés au hasard, puis **les faire voter**.
+:::
+
+::: {.fragment}
+- Beaucoup plus **précises** et **stables** qu'un arbre seul.
+- En R : le package `randomForest` (ou `ranger`, plus rapide).
+:::
+
+::: {.fragment}
+::: {.callout-warning}
+**Le prix à payer :** on perd le bel arbre lisible. Une forêt est une **boîte (un peu) noire** — on garde l'**importance des variables**, mais plus le graphique qui se raconte.
+:::
+:::
+
+::: {.fragment}
+> Arbre = on comprend. Forêt = on prédit mieux. À vous de choisir selon votre question.
+:::
+
+---
+
+## Il n'y a pas qu'un seul algorithme
+
+::: {.callout-note}
+Tout ce qu'on a vu repose sur **CART** (l'algorithme de `rpart`, le plus répandu). Il en existe d'autres :
+
+- **CHAID** : fondé sur le χ², autorise des arbres **multi-branches** (pas seulement binaires) ;
+- **CTREE** (package `partykit`) : fondé sur des **tests d'indépendance**, tient compte de la distribution des variables et limite un biais de sélection de CART.
+:::
+
+::: {.fragment}
+> Si vous êtes intéressés, regarder `ctree()` est une excellente deuxième étape.
+:::
+
+---
+
+## Ressources
+
+::: {.fragment}
+**Côté méthode :**
+
+- **L. Breiman, J. Friedman, R. Olshen, C. Stone** — *Classification and Regression Trees* (1984), le texte fondateur.
+- **G. James, D. Witten, T. Hastie, R. Tibshirani** — *An Introduction to Statistical Learning* (chapitre 8), disponible gratuitement en ligne.
+:::
+
+::: {.fragment}
+**Côté outil :**
+
+- Vignette du package : `vignette("longintro", package = "rpart")`
+- Documentation `rpart.plot` : <http://www.milbo.org/rpart-plot/>
+:::
+
+::: {.fragment}
+```r
+# Pour explorer l'aide d'une fonction, le `?` est votre ami :
+?rpart
+?rpart.plot
+```
+:::
+
+---
+
+## Glossaire
+
+| Terme | Définition courte |
+|-------|-------------------|
+| **Apprentissage supervisé** | On connaît la cible sur les données d'entraînement ; le modèle apprend des règles. |
+| **Cible (variable à expliquer)** | Ce qu'on cherche à prédire ou expliquer. |
+| **Prédicteur (variable explicative)** | Une variable utilisée pour poser les questions. |
+| **Racine / nœud / branche / feuille** | Départ / question / réponse / groupe final avec sa prédiction. |
+| **Classification / régression** | Cible qualitative (classe majoritaire) / quantitative (moyenne). |
+| **Pureté (Gini, entropie)** | Degré d'homogénéité d'un groupe vis-à-vis de la cible. |
+| **CP** (*complexity parameter*) | Réglage qui contrôle la taille de l'arbre. |
+| **Élagage** (*pruning*) | Couper les branches en trop pour éviter le surapprentissage. |
+| **Validation croisée** | Estimer l'erreur sur des données mises de côté. |
+| **Surapprentissage** (*overfitting*) | Arbre qui colle au bruit et généralise mal. |
+| **Forêt aléatoire** | Ensemble d'arbres qui votent ; plus stable, moins lisible. |
+
+---
+
+## Merci
+
+
+Slides et code : *<https://github.com/LeCampionG/ArbreDecision_ED_UB>*
+
+Lien vers la présentation : 
+
+Contact : *gregoire.lecampion@cnrs.fr* 
+
